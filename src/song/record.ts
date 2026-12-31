@@ -6,7 +6,8 @@ import { engine } from "../audio/AudioEngine.ts";
 import { theStage } from "../world/current.ts";
 
 const W = 720, H = 1280, TYPES = ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
-const pick = (): string | null => (typeof MediaRecorder === "undefined" || !("captureStream" in HTMLCanvasElement.prototype) ? null : (TYPES.find((t) => MediaRecorder.isTypeSupported(t)) ?? null));
+// the MP4 sound encoder on Windows takes 44.1 or 48 kHz only: the lighter audio a slow device gets goes to WebM
+const pick = (): string | null => (typeof MediaRecorder === "undefined" || !("captureStream" in HTMLCanvasElement.prototype) ? null : (TYPES.find((t) => MediaRecorder.isTypeSupported(t) && !(engine.light && t.startsWith("video/mp4"))) ?? null));
 export const canRecord = (): boolean => pick() !== null && theStage() !== null;
 
 export class Clip {

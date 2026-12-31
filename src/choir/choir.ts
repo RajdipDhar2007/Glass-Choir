@@ -370,6 +370,11 @@ useSing.subscribe((s, p) => {
 useStore.subscribe((s, p) => {
   if (s.mode !== p.mode && p.mode === "choir") useChoir.getState().stop();
 });
-engine.onRebuilt(() => useChoir.getState().stop());
+// a rebuilt audio context took the music with it: from the top
+engine.onRebuilt(() => {
+  const { status, stop, play } = useChoir.getState();
+  stop();
+  if (status !== "idle") void play();
+});
 /** for tests */
 export const choirTake = () => take;

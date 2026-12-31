@@ -53,9 +53,14 @@ export function Sing() {
   const { source, setSource, artic, setArtic, start } = useStore(), sing = useSing(), { playing, tune, vibrato, setVibrato } = sing;
   const [pending, setPending] = useState(false), [recording, setRecording] = useState(false), [clip, setClip] = useState<{ file: File; url: string } | null>(null), [error, setError] = useState<string | null>(null);
   const request = useRef(0), rec = useRef<Clip | null>(null);
+  /** what is being sung, so it can begin again if a slow device makes the audio start over */
+  const wanted = useRef<{ id: string; film: boolean } | null>(null);
   const drop = () => (rec.current?.cancel(), (rec.current = null), setRecording(false));
   const go = (id: string, film = false) => {
     const n = ++request.current;
+    wanted.current = { id, film };
+    // stopped some other way (new words, another page): forgotten, once a rebuild has had its chance to see it
+    const forget = () => void setTimeout(() => n === request.current && (wanted.current = null));
     drop();
     setPending(true);
     setError(null);
@@ -66,7 +71,7 @@ export function Sing() {
       // a film mustn't open on the end of the last song
       if (film) await engine.quiet();
     };
-    playTune(id, useStore.getState().body, ready, !film ? {} : {
+    playTune(id, useStore.getState().body, ready, !film ? { onEnd: forget, onStop: forget } : {
       onStart: () => {
         if (n !== request.current) throw new Error("cancelled");
         mine = rec.current = Clip.start();
@@ -74,17 +79,25 @@ export function Sing() {
         setClip(null);
       },
       onEnd: () => {
+        forget();
         const c = mine;
         if (!c || rec.current !== c) return;
         rec.current = null;
         setRecording(false);
         c.stop("glass-choir").then((file) => setClip({ file, url: URL.createObjectURL(file) }), () => setError("The film couldn’t be finished in this browser."));
       },
-      onStop: () => void (mine && rec.current === mine && drop()),
+      onStop: () => (forget(), void (mine && rec.current === mine && drop())),
     }, useStore.getState().register).catch(() => {}).finally(() => request.current === n && setPending(false));
   };
-  const stop = () => (request.current++, setPending(false), stopSinging(), drop()), on = !!playing || pending, press = () => (on ? stop() : go(tune));
+  const stop = () => (request.current++, (wanted.current = null), setPending(false), stopSinging(), drop()), on = !!playing || pending, press = () => (on ? stop() : go(tune));
   useSpace(press);
+  const again = useRef(go);
+  again.current = go;
+  // a device too slow for the full rate gets the audio rebuilt at a lighter one, which ends the song: sing it from the top
+  useEffect(() => engine.onRebuilt(() => {
+    const w = wanted.current, n = request.current;
+    if (w) setTimeout(() => n === request.current && again.current(w.id, w.film));
+  }), []);
   useEffect(() => () => void (clip && URL.revokeObjectURL(clip.url)), [clip]);
   useEffect(() => () => void (request.current++, rec.current?.cancel(), (rec.current = null)), []);
   return (

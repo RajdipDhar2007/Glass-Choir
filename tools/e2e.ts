@@ -87,6 +87,34 @@ const GROUPS: Record<string, () => Promise<void>> = {
     const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("link", { name: "Save the film" }).click()]), b = readFileSync((await d.path())!);
     ok("a film is saved", b.length > 200_000, [d.suggestedFilename(), b.length]);
   }),
+  slow: async () => {
+    // a device that can't keep up gets lighter audio in the middle of things, and they begin again
+    await open(WIDE, async (p) => {
+      await quiet(p);
+      await p.getByLabel("Words to sing").fill("One line");
+      await p.getByRole("button", { name: "Film it" }).click();
+      await p.getByRole("button", { name: "Filming" }).waitFor();
+      await p.evaluate(() => w.engine.rebuildLighter());
+      ok("the audio is lighter", (await p.evaluate(() => w.engine.sampleRate)) === 32000);
+      await p.getByRole("button", { name: "Filming" }).waitFor();
+      await p.getByRole("link", { name: "Save the film" }).waitFor({ timeout: 30000 });
+      ok("the film is made all the same", true);
+    });
+    await open(WIDE, async (p) => {
+      await p.getByRole("button", { name: "Hear the choir" }).click();
+      await p.waitForFunction(() => w.choir.getState().status === "playing", null, { timeout: 30000 });
+      await p.evaluate(() => w.engine.rebuildLighter());
+      await p.waitForFunction(() => w.choir.getState().status === "playing", null, { timeout: 30000 });
+      ok("the choir begins again", (await loudness(p, 1500)) > 0.05);
+      await p.locator(".rail .main-btn").first().click();
+      await nav(p, "Sing");
+      await p.locator(".rail .main-btn").click();
+      await p.waitForFunction(() => w.sing.getState().playing);
+      await p.getByLabel("Words to sing").fill("Other words");
+      await p.waitForTimeout(300);
+      ok("new words still stop a song", !(await p.evaluate(() => w.sing.getState().playing)));
+    });
+  },
   speak: () => open(WIDE, async (p) => {
     await quiet(p);
     await nav(p, "Speak");
