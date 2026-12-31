@@ -161,6 +161,53 @@ const GROUPS: Record<string, () => Promise<void>> = {
     ok("Space breathes", await p.evaluate(() => w.store.getState().hold));
     await p.keyboard.press("Space");
   }),
+  book: async () => {
+    for (const [name, size] of [["wide", WIDE], ["phone", PHONE]] as const) await open(size, async (p) => {
+      await quiet(p);
+      await nav(p, "Sing");
+      await p.locator(".song-btn").click();
+      for (const [tab, least] of [["English", 51], ["Hindi", 51], ["Bengali", 51]] as const) {
+        await p.getByRole("button", { name: new RegExp(`^${tab}, `) }).click();
+        ok(`${name}: over fifty songs in ${tab}`, (await p.locator(".book-song").count()) >= least);
+        const cut = await p.locator(".book-song").evaluateAll((es) => es.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent));
+        ok(`${name}: no name is cut off`, !cut.length, cut);
+        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/book-${name}-${tab}.png` });
+      }
+      ok(`${name}: the book fits sideways`, (await overflow(p)) <= 0);
+      await p.getByRole("button", { name: /^All, / }).click();
+      const find = async (q: string) => (await p.getByLabel("Search the songbook").fill(q), p.locator(".book-song").allInnerTexts());
+      ok(`${name}: found by name`, (await find("jingle"))[0]?.includes("Jingle Bells"));
+      ok(`${name}: found in its own script`, (await find("एकला")).length === 0 && (await find("একলা")).length >= 1);
+      ok(`${name}: found by writer`, (await find("kabir")).length >= 5);
+      ok(`${name}: and says when there is nothing`, (await find("zzzz")).length === 0 && (await p.locator(".book-list [role=status]").isVisible()));
+      await find("raghupati");
+      await p.keyboard.press("Tab");
+      for (let i = 0; i < 12 && !(await p.evaluate(() => document.activeElement?.classList.contains("book-song"))); i++) await p.keyboard.press("Tab");
+      await p.keyboard.press("Enter");
+      ok(`${name}: the keyboard picks a song`, (await p.evaluate(() => w.sing.getState().tune)) === "hi:raghupati" && !(await p.locator("dialog[open]").count()));
+      await p.locator(".song-btn").click();
+      await p.keyboard.press("Escape");
+      ok(`${name}: Escape closes the book`, !(await p.locator("dialog[open]").count()));
+      if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/book-${name}-closed.png` });
+    });
+  },
+  // every song picked by hand from the book, heard, and its words lit: four pages at once
+  songs: async () => void (await Promise.all([0, 1, 2, 3].map((k) => open(WIDE, async (p) => {
+    await quiet(p);
+    await nav(p, "Sing");
+    await p.locator(".rail .main-btn").click();
+    await p.locator(".song-btn").click();
+    const all = await p.locator(".book-song").count(), bad: string[] = [];
+    await p.keyboard.press("Escape");
+    for (let i = k; i < all; i += 4) {
+      await p.locator(".song-btn").click();
+      const b = p.locator(".book-song").nth(i), name = (await b.innerText()).split("\n")[0];
+      await b.click();
+      const heard = await p.waitForFunction(() => { const s = w.sing.getState(), a = w.engine.analyserFast as AnalyserNode, x = new Float32Array(a.fftSize); a.getFloatTimeDomainData(x); return s.playing === s.tune && s.at >= 2 && x.some((v) => Math.abs(v) > 0.02); }, null, { timeout: 12000 }).then(() => true, () => false);
+      if (!heard || !(await p.locator(".song-btn b").innerText()).includes(name) || !(await p.locator(".syl.mark").count())) bad.push(name);
+    }
+    ok(`songs ${k + 1} of 4: ${Math.ceil((all - k) / 4)} picked, heard and lit`, !bad.length, bad);
+  })))),
   choir: () => open({ ...WIDE, acceptDownloads: true }, async (p) => {
     await p.getByRole("button", { name: "Hear the choir" }).click();
     await p.waitForFunction(() => w.choir.getState().status === "playing", null, { timeout: 30000 });

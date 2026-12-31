@@ -153,6 +153,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
                     es.to_phrases(&text)
                 }
                 Lang::Fi => finnish::to_phrases(&text),
+                Lang::Hi | Lang::Bn => st.g2p.to_phrases(&text),
             };
             to_json(&phrases)
         }
@@ -169,6 +170,7 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
                     to_json(&es.word(&word, reduce))
                 }
                 Lang::Fi => to_json(&finnish::word(&word)),
+                Lang::Hi | Lang::Bn => to_json(&st.g2p.word(&word, reduce)),
             }
         }
         "californiaSpeech" => to_json(&california::read(&st.g2p, &arg::<String>(req, "text")?, &arg::<PlanOptions>(req, "options")?)),

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { engine } from "../audio/AudioEngine.ts";
 import { canRecord, Clip } from "../song/record.ts";
-import { TUNE_MENU } from "../song/tunes.ts";
 import { ensureDictionary, playTune, stopSinging, useSing } from "../voice/singing.ts";
 import { useStore } from "../voice/store.ts";
 import { DEFAULT_SOURCE } from "../wasm/engine.ts";
-import { Chip, KnobPages, Main, Menu, Section, useSpace, Words, type KnobSpec } from "./parts.tsx";
+import { Chip, KnobPages, Main, Section, useSpace, Words, type KnobSpec } from "./parts.tsx";
 import { pct } from "./Play.tsx";
 import { LangPick, SingerSection } from "./Singer.tsx";
+import { Songbook } from "./Songbook.tsx";
 
 /** Words and the syllables they become. The marked one is sung by the next key. */
 export function Lyrics({ keys = true }: { keys?: boolean }) {
@@ -39,7 +39,7 @@ export function Lyrics({ keys = true }: { keys?: boolean }) {
 
 export function TuneMenu({ onPick }: { onPick?: (id: string) => void }) {
   const tune = useSing((s) => s.tune), setTune = useSing((s) => s.setTune);
-  return <Menu label="Tune" value={tune} options={TUNE_MENU.map(({ tune: t, group }) => ({ value: t.id, label: t.name, group }))} onChange={(id) => (setTune(id), onPick?.(id))} />;
+  return <Songbook value={tune} onChange={(id) => (setTune(id), onPick?.(id))} />;
 }
 export function tuneKnobs(): KnobSpec[] {
   const { tempo, setTempo, key, setKey } = useSing.getState();

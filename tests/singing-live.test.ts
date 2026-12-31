@@ -243,7 +243,7 @@ describe("Sing mode, live keys", () => {
 
   test("every demo song can be chosen and sings its own words a syllable to a note; the player's words come back with a mood", async () => {
     // #87's tunes menu left out the contributed demo songs ("Ночной ветер", Daisy Bell)
-    const { DEMO_SONGS, MandarinLexicon } = await import("../src/wasm/engine.ts");
+    const { DEMO_SONGS, EnglishG2P, MandarinLexicon } = await import("../src/wasm/engine.ts");
     const { TUNES } = await import("../src/song/tunes.ts");
     // 送别 is in Han characters, read with the lexicon the page fetches (/data/mandarin.txt.gz).
     // Bun has no DecompressionStream, so serve the file already inflated as the page would receive
@@ -256,6 +256,8 @@ describe("Sing mode, live keys", () => {
     } finally {
       globalThis.fetch = realFetch;
     }
+    // the book's English songs are counted with the pronouncing dictionary
+    new EnglishG2P().setDictionaryText(gunzipSync(new Uint8Array(readFileSync(new URL("../public/data/cmudict.txt.gz", import.meta.url)))).toString());
     const melodies = TUNES.map((t) => JSON.stringify(t.phrases.flat()));
     for (const d of DEMO_SONGS) expect(melodies).toContain(JSON.stringify(d.notes.map(([m, b]) => [m, b])));
     const songs = TUNES.filter((t) => t.lyrics !== undefined);
@@ -273,11 +275,14 @@ describe("Sing mode, live keys", () => {
       expect(sent).not.toBeNull();
       // a syllable to each note: the n-th note is sung while the n-th syllable is lit
       const beat = 60 / song.bpm;
-      const n = Math.min(5, song.phrases[0].length - 1);
-      const start = song.phrases[0].slice(0, n).reduce((t, [, b]) => t + b * beat, 0.35);
+      const written = song.phrases.flat(), n = Math.min(5, written.length - 1);
+      const start = written.slice(0, n).reduce((t, [, b]) => t + b * beat, 0.35);
+      // a held note lights the syllable it holds
+      const lit = written.slice(0, n + 1).filter((x) => !x[2]).length - 1;
       planned({ type: "planned", id: 1, t0: voice.clock - start - 0.01, end: 0 });
       tickSinging();
-      expect(sing().at).toBe(n % sing().syllables.length);
+      expect(sing().at).toBe(lit);
+      expect(sing().syllables.length).toBe(written.filter((x) => !x[2]).length);
       stopSinging();
     }
     sing().setTune("joyful");
@@ -328,11 +333,11 @@ describe("Sing mode, live keys", () => {
     const byName = (n: string) => TUNES.find((t) => t.name === n)!;
     // each demo song's language is declared (a song added to the engine's catalog needs a line in
     // SONG_LANG), and every one the menu lists as a song has one
-    for (const t of TUNES.filter((t) => t.lyrics !== undefined)) expect(SONG_LANG[t.name], t.name).toBeDefined();
+    for (const t of TUNES.filter((t) => t.lyrics !== undefined)) expect(t.lang, t.name).toBeDefined();
     expect(Object.keys(SONG_LANG).every((n) => DEMO_SONGS.some((d) => d.name === n))).toBe(true);
     expect([byName("送别"), byName("さくら さくら"), byName("Ночной ветер"), byName("Daisy Bell")].map((t) => t.lang)).toEqual(["zh", "ja", "ru", "en"]);
     // EN, TR and FI are what picking a song can set; the other scripts read themselves
-    expect((["en", "tr", "es", "fi", "zh", "ja", "ko", "ru"] as const).filter((l) => isLatin(l))).toEqual(["en", "tr", "es", "fi"]);
+    expect((["en", "hi", "bn", "tr", "es", "fi", "zh", "ja", "ko", "ru"] as const).filter((l) => isLatin(l))).toEqual(["en", "hi", "bn", "tr", "es", "fi"]);
     // every tune once: the moods first, then the songs, each language's together under its heading
     expect(TUNE_MENU.map((e) => e.tune.id).sort()).toEqual(TUNES.map((t) => t.id).sort());
     const groups = TUNE_MENU.map((e) => e.group).filter((g, i, a) => a.indexOf(g) === i);

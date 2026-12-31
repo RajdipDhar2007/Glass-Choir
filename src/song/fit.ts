@@ -9,7 +9,7 @@
  * A line too long for one phrase splits at a word end; a line of a word or two joins the next.
  */
 import type { Syllable, SungNote } from "../wasm/types.ts";
-import type { Tune } from "./tunes.ts";
+import type { Note, Tune } from "./tunes.ts";
 
 /** the tune's typical phrase, in notes: the line length the lyrics are cut to */
 export function phraseSize(tune: Tune): number {
@@ -67,7 +67,7 @@ export function lines(syls: Syllable[], size: number): number[][] {
  * One line onto one phrase's notes (see the file's comment). The last note ends the phrase, and
  * only it. `from[k]` is the line's syllable note k sings (a held vowel: the syllable it holds).
  */
-export function fitLine(line: Syllable[], phrase: readonly [number, number][]): { notes: SungNote[]; from: number[] } {
+export function fitLine(line: Syllable[], phrase: readonly Note[]): { notes: SungNote[]; from: number[] } {
   const n = line.length;
   if (!n) return { notes: [], from: [] };
   const notes = phrase.map(([midi, beats]) => ({ midi, beats }));
@@ -113,7 +113,29 @@ export function fitSong(tune: Tune, syls: Syllable[], shift = 0): { notes: SungN
   return { notes, from };
 }
 
-/** The words a tune is sung on when none are given: "la" on every note. */
+/**
+ * A song on its own words, exactly as written: a syllable to each note, held over the notes marked so.
+ * null when the words don't come to the song's syllables (typed over, or read without the dictionary).
+ */
+export function asWritten(tune: Tune, syls: Syllable[], shift = 0): { notes: SungNote[]; from: number[] } | null {
+  const written = tune.phrases.flat();
+  if (written.filter((n) => !n[2]).length !== syls.length) return null;
+  let at = -1;
+  const from = written.map((n) => (n[2] ? at : ++at));
+  const notes = written.map(([midi, beats, hold], i): SungNote => {
+    const s = syls[from[i]], end = from[i + 1] !== from[i];
+    // the breath, if there is one, comes after the last note the syllable is held on
+    return {
+      midi: midi + shift, beats,
+      syl: hold
+        ? { text: "~", onset: [], nucleus: s.nucleus, coda: [], melisma: true, wordEnd: s.wordEnd, phraseEnd: end && s.phraseEnd, ...(s.offglideShare !== undefined ? { offglideShare: s.offglideShare } : {}) }
+        : { ...s, phraseEnd: end && s.phraseEnd },
+    };
+  });
+  return { notes, from };
+}
+
+/** The words a tune is sung on when none are given: "la" on every note that isn't held. */
 export function la(tune: Tune): string {
-  return tune.phrases.map((p) => p.map(() => "la").join(" ")).join("\n");
+  return tune.phrases.map((p) => p.filter((n) => !n[2]).map(() => "la").join(" ")).join("\n");
 }

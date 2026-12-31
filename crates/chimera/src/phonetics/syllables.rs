@@ -9,11 +9,12 @@
 //! [`super::korean`], one syllable per block, Cyrillic words to [`super::russian`], kana to
 //! [`super::japanese`], one mora per note. Latin script is English unless the player chooses
 //! Turkish or Spanish ([`Lang`], [`super::turkish`], [`super::spanish`]): the script can't tell
-//! them apart. Typed hyphens force syllable breaks; a lone "-" (or "~") holds the previous vowel
+//! them apart. Devanagari and Bengali words go to [`super::indic`]. Typed hyphens force syllable breaks; a lone "-" (or "~") holds the previous vowel
 //! onto the next note (melisma), as in vocaloid editors.
 
 use crate::anatomy::human::BodyMix;
 use super::english::js_is_space;
+use super::indic::{Indic, Script};
 use super::japanese::Japanese;
 use super::korean::Korean;
 use super::mandarin::{Mandarin, MandarinLexicon, Pinyin};
@@ -291,7 +292,7 @@ impl<F: Fn(&str, bool) -> Vec<Segment>> WordSource for F {
 fn is_lyric_punct(c: char) -> bool {
     // ASCII, the full-width forms Chinese and Japanese lyrics use, and the half-width ､ ｡ typed
     // with half-width katakana
-    matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\n' | '，' | '。' | '！' | '？' | '；' | '：' | '、' | '\u{FF64}' | '\u{FF61}')
+    matches!(c, '.' | ',' | ';' | ':' | '!' | '?' | '\n' | '，' | '。' | '！' | '？' | '；' | '：' | '、' | '।' | '॥' | '\u{FF64}' | '\u{FF61}')
 }
 /// A language front end: claims the words written in its script and turns each into sung syllables
 /// (IPA onset, nucleus and coda; each syllable's text is its part of the word's spelling).
@@ -552,6 +553,9 @@ pub enum Lang {
     Tr,
     Es,
     Fi,
+    /// Hindi and Bengali: known by their scripts; the choice only says what the player is writing
+    Hi,
+    Bn,
 }
 
 /// Lyrics → sung syllables through every built-in front end, with Latin script read as `lang`:
@@ -561,17 +565,18 @@ pub enum Lang {
 /// CLI all read lyrics through, so a new front end can't be missing from one of them.
 pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: Lang) -> Vec<Syllable> {
     match lang {
-        Lang::En => read_lyrics(text, &[&Pinyin, &English(g2p), &Korean, &Russian, &Japanese, &Mandarin(zh)]),
-        Lang::Tr => read_lyrics(text, &[&Pinyin, &Turkish, &Korean, &Russian, &Japanese, &Mandarin(zh)]),
+        // Hindi and Bengali have scripts of their own: Latin words beside them are English
+        Lang::En | Lang::Hi | Lang::Bn => read_lyrics(text, &[&Pinyin, &English(g2p), &Korean, &Russian, &Japanese, &Indic(Script::Hindi), &Indic(Script::Bengali), &Mandarin(zh)]),
+        Lang::Tr => read_lyrics(text, &[&Pinyin, &Turkish, &Korean, &Russian, &Japanese, &Indic(Script::Hindi), &Indic(Script::Bengali), &Mandarin(zh)]),
         // Spanish before pinyin: "tú", "sí", "té" are both, and the selected language wins. A word
         // carrying a pinyin-only tone mark or digit is declined by Spanish, so "nǐhǎo"/"ni3" stay pinyin.
         Lang::Es => {
             let nfc = super::spanish::normalize_spanish(text);
-            read_lyrics(&nfc, &[&Spanish(g2p), &Pinyin, &Korean, &Russian, &Japanese, &Mandarin(zh)])
+            read_lyrics(&nfc, &[&Spanish(g2p), &Pinyin, &Korean, &Russian, &Japanese, &Indic(Script::Hindi), &Indic(Script::Bengali), &Mandarin(zh)])
         }
         Lang::Fi => {
             let nfc = super::finnish::normalize_nfc(text);
-            let mut out = read_lyrics(&nfc, &[&Pinyin, &Finnish, &Korean, &Russian, &Japanese, &Mandarin(zh)]);
+            let mut out = read_lyrics(&nfc, &[&Pinyin, &Finnish, &Korean, &Russian, &Japanese, &Indic(Script::Hindi), &Indic(Script::Bengali), &Mandarin(zh)]);
             super::finnish::adjust_boundaries(&mut out);
             out
         }

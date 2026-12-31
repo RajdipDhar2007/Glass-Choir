@@ -3,10 +3,11 @@
  * written for this instrument except Twinkle (traditional). Each phrase is one line of lyrics; a song longer than the tune goes round again.
  * Notes are [midi, beats], at the female voice's pitch; `octave` shifts the other bodies, as the
  * demo songs do. Phrases end on a long note: the breath before the next line comes out of it.
- * After the moods come the engine's other demo songs (contributed ones among them), by name and
+ * After the moods come the songs of the songbook (songbook.json) and the engine's other demo songs (contributed ones among them), by name and
  * with their own words; the menu lists them under their language (TUNE_MENU).
  */
 import { DEMO_SONGS, type Lang } from "../wasm/engine.ts";
+import songbook from "./songbook.json";
 
 /**
  * The language a demo song is in: one of the Latin-script languages EN/TR/ES/FI chooses between, or a
@@ -26,22 +27,31 @@ export const SONG_LANG: Readonly<Record<string, SongLang>> = {
   "送别": "zh",
 };
 
-/** the languages EN/TR/ES/FI chooses between (a Lang added to the engine must be added here too) */
-const LATIN: Record<Lang, true> = { en: true, tr: true, es: true, fi: true };
+/** the languages the chips choose between (a Lang added to the engine must be added here too) */
+const LATIN: Record<Lang, true> = { en: true, tr: true, es: true, fi: true, hi: true, bn: true };
 
-/** whether a song's language is one EN/TR/ES/FI chooses (picking the song sets it) */
+/** whether a song's language is one a chip chooses (picking the song sets it) */
 export const isLatin = (l: SongLang | undefined): l is Lang => l !== undefined && Object.hasOwn(LATIN, l);
+
+/** midi, beats; a third number: the syllable before is held onto this note */
+export type Note = [number, number, 1?];
 
 export interface Tune {
   id: string;
   name: string;
   bpm: number;
   octave: { male: number; female: number; child: number };
-  phrases: [number, number][][];
+  phrases: Note[][];
   /** a demo song's own words: choosing it puts them in the lyrics, and Sing sings them a syllable to a note */
   lyrics?: string;
   /** a demo song's language (a mood has none: it takes words in any) */
   lang?: SongLang;
+  /** the name in the song's own script */
+  native?: string;
+  /** whose words and tune they are */
+  by?: string;
+  /** the raga of a tune written for this songbook, for words that have no one tune of their own */
+  raga?: string;
 }
 
 /** the demo songs the moods take their melodies from */
@@ -114,6 +124,9 @@ const MOODS: Tune[] = [
   fromDemo("twinkle", "Twinkle, twinkle", "Twinkle, twinkle", [7, 7]),
 ];
 
+/** The songbook: each line of words is a phrase, a syllable to every note that isn't held. */
+const BOOK: Tune[] = (songbook as unknown as (Omit<Tune, "octave"> & { lang: Lang })[]).map((s) => ({ ...s, octave: { male: -1, female: 0, child: 0 } }));
+
 /** every other demo song as written: one phrase, its own words (a song added to the engine's catalog shows up here) */
 const SONGS: Tune[] = DEMO_SONGS.filter((d) => !borrowed.has(d.name)).map((d) => ({
   id: `song:${d.name}`,
@@ -125,11 +138,13 @@ const SONGS: Tune[] = DEMO_SONGS.filter((d) => !borrowed.has(d.name)).map((d) =>
   lang: SONG_LANG[d.name],
 }));
 
-export const TUNES: readonly Tune[] = [...MOODS, ...SONGS];
+export const TUNES: readonly Tune[] = [...MOODS, ...BOOK, ...SONGS];
 
 /** each language's name in the menu's headings, in the order the headings come */
 const LANG_NAMES: Record<SongLang, string> = {
   en: "English",
+  hi: "Hindi",
+  bn: "Bengali",
   tr: "Turkish",
   es: "Spanish",
   fi: "Finnish",
@@ -142,5 +157,5 @@ const LANG_NAMES: Record<SongLang, string> = {
 /** The Tune menu: the moods, then the songs under their language's heading. */
 export const TUNE_MENU: readonly { tune: Tune; group: string }[] = [
   ...MOODS.map((tune) => ({ tune, group: "Tunes, any words" })),
-  ...(Object.keys(LANG_NAMES) as SongLang[]).flatMap((l) => SONGS.filter((t) => t.lang === l).map((tune) => ({ tune, group: `Songs in ${LANG_NAMES[l]}` }))),
+  ...(Object.keys(LANG_NAMES) as SongLang[]).flatMap((l) => [...BOOK, ...SONGS].filter((t) => t.lang === l).map((tune) => ({ tune, group: `Songs in ${LANG_NAMES[l]}` }))),
 ];

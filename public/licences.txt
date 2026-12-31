@@ -24,11 +24,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-The voice engine (crates/, src/wasm, src/worklet, and parts of src/audio,
-src/voice, src/song and tests) comes from CHIMERA and was changed here.
-Copyright (c) 2026 Jameson Hodge. MIT License, as above.
-https://github.com/jamesondh/chimera-vocal-synth
-
 Models, all changed: rebuilt as closed skins of glass, simplified, rescaled.
 - Singer's head, face shapes, gums and teeth: ICT-FaceKit, USC Institute for
   Creative Technologies. MIT. https://github.com/USC-ICT/ICT-FaceKit
@@ -38,10 +33,11 @@ Models, all changed: rebuilt as closed skins of glass, simplified, rescaled.
   https://sketchfab.com/3d-models/676115a924214e8289b9e03fb9b9a4ab
 - Alligator: "An Alligator" by Cartawampus. CC BY 4.0.
   https://sketchfab.com/3d-models/4843cb827f1c4accabc80d0b9c6da82d
-- Elephant, cat, stone, plaster, floor and wood: Poly Haven. CC0.
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
-Letters: Grenze, Grenze Gotisch, Alegreya Sans, Gentium Book Plus.
+Letters: Grenze, Grenze Gotisch, Alegreya Sans, Gentium Book Plus,
+Tiro Devanagari Hindi and Tiro Bangla (Copyright 2020 The Indigo Project
+Authors, https://github.com/TiroTypeworks/Indigo).
 SIL Open Font License 1.1. https://openfontlicense.org
 
 Words: the CMU Pronouncing Dictionary (data/CMUDICT-LICENSE.txt), and

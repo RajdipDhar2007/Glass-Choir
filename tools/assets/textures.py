@@ -1,4 +1,4 @@
-"""Resizes the stone and wood textures (Poly Haven, CC0) and the stained glass for the web.
+"""Resizes the stone and wood textures and the stained glass for the web.
 Run: py -3.13 tools/assets/textures.py <texture dir> <windows.png> <public/chapel>"""
 import sys, cv2, numpy as np
 from pathlib import Path

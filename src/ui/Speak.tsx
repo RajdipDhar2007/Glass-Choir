@@ -10,6 +10,8 @@ import { LangPick, SingerSection } from "./Singer.tsx";
 
 export const EXAMPLES: Record<Lang, string[]> = {
   en: ["Hello. Can you hear me?", "She sells sea shells by the sea shore.", "Every sound here is air moving through a throat.", "The quick brown fox jumps over the lazy dog.", "We could grab coffee on the way home.", "Hey, I thought you were coming over after work. Do you still want to go?"],
+  hi: ["नमस्ते, आप कैसे हैं?", "मेरा गला काँच का है, और मेरी आवाज़ हवा की।", "बारिश के बाद आसमान बहुत सुंदर लगता है।", "कच्चा पापड़, पक्का पापड़।", "क्या आप मेरे साथ गाना गाएँगे?", "आज यहाँ २५ लोग आए हैं।"],
+  bn: ["নমস্কার, আপনি কেমন আছেন?", "আমার গলা কাচের, আর আমার গলার স্বর বাতাসের।", "বৃষ্টির পরে আকাশটা খুব সুন্দর লাগে।", "পাখি পাকা পেঁপে খায়।", "তুমি কি আমার সঙ্গে গান গাইবে?", "আজ এখানে ২৫ জন মানুষ এসেছেন।"],
   tr: ["Merhaba, nasılsın?", "Bugün hava çok güzel.", "Türkçe konuşabiliyor musun?", "Şu köşe yaz köşesi, şu köşe kış köşesi."],
   es: ["Hola. ¿Me oyes?", "El rápido zorro marrón salta sobre el perro perezoso.", "Cada sonido es aire que pasa por una garganta."],
   fi: ["Hei, kuuletko minua?", "Revontulet leiskuvat talven yllä.", "Yöllä Suomi soi hiljaa.", "Ärrän kierrän ympäri orren, ässän pistän taskuun."],
@@ -62,7 +64,7 @@ export function Speak() {
         }}>
           <Chip on={ipa} hue="cobalt" onClick={() => edit({ ipa: !ipa })} title="Read the box as phonetic letters">IPA</Chip>
         </LangPick>
-        <p className="hint">Mandarin, Japanese, Korean and Russian are read by their own letters.</p>
+        <p className="hint">Hindi, Bengali, Mandarin, Japanese, Korean and Russian are read by their own letters.</p>
       </Section>
       <Section title="Consonants" note="between two vowels" tools={<div className="row tight">{["ɑ", "i", "u", "ə"].map((v) => <Chip key={v} className="ipa" on={vowel === v} hue="cobalt" onClick={() => setVowel(v)} label={`Vowel ${v}`}>{v}</Chip>)}</div>}>
         <div className="chart" tabIndex={0} role="group" aria-label="Consonant chart">

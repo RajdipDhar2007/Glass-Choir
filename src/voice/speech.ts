@@ -42,8 +42,14 @@ export const useSpeech = create<SpeechState>((set) => ({
  * Whether all of the text is read as English, so California applies: not IPA, not another language's
  * chip, and in the browser no Mandarin in it.
  */
+/** whether Latin words are read as English with this chip (Hindi's and Bengali's have none of their own) */
+export const readsEnglish = (lang: Lang): boolean => lang === "en" || lang === "hi" || lang === "bn";
+
+/** Hindi's and Bengali's letters: the engine reads them for speech, whatever the chip */
+export const hasIndic = (text: string): boolean => /[\p{Script=Devanagari}\p{Script=Bengali}]/u.test(text);
+
 export function readAsEnglish(text: string, lang: Lang, ipa: boolean): boolean {
-  return !ipa && lang === "en" && !isMandarinText(text, lang);
+  return !ipa && !hasIndic(text) && lang === "en" && !isMandarinText(text, lang);
 }
 
 export interface SpokenPlan {
@@ -121,7 +127,7 @@ export async function speakText(text: string, o: { ipa: boolean; california?: bo
     mandarin = isMandarinText(text, lang);
     // the dictionary unavailable, the letter-to-sound rules still work; the lexicon unavailable,
     // Han characters aren't said
-    await Promise.all([lang === "en" || mandarin ? g2p.load().catch(() => {}) : null, mandarin && hasHan(text) ? zh.load().catch(() => {}) : null]);
+    await Promise.all([readsEnglish(lang) || mandarin ? g2p.load().catch(() => {}) : null, mandarin && hasHan(text) ? zh.load().catch(() => {}) : null]);
     // stopped or replaced while the dictionaries loaded (the first time, a download)
     if (token !== speakToken) return null;
     // California reads English text on its own; text with Mandarin in it keeps the mixed reader
@@ -132,7 +138,7 @@ export async function speakText(text: string, o: { ipa: boolean; california?: bo
     phrases = OWN_LETTERS.test(text) ? readSyllables(text, lang, o.dialect) : readText(text, lang, o.dialect);
   }
   if (!phrases.length) return null;
-  return speakPhrases(phrases, { ...o, englishSpeech: o.ipa || (!mandarin && lang === "en"), lang });
+  return speakPhrases(phrases, { ...o, englishSpeech: o.ipa || (!mandarin && readsEnglish(lang) && !hasIndic(text)), lang });
 }
 
 /** The player stops speech (Stop, the tab, the body): what is being said, and text still waiting. */

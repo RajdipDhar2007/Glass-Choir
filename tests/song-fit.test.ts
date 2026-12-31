@@ -8,7 +8,7 @@ import { initEngine } from "./harness.ts";
 await initEngine();
 const { lyricsToSyllables } = await import("../src/wasm/engine.ts");
 const { TUNES } = await import("../src/song/tunes.ts");
-const { fitLine, fitSong, lines, phraseSize, la } = await import("../src/song/fit.ts");
+const { asWritten, fitLine, fitSong, lines, phraseSize, la } = await import("../src/song/fit.ts");
 type SungNote = import("../src/wasm/types.ts").SungNote;
 type Syllable = import("../src/wasm/types.ts").Syllable;
 
@@ -18,8 +18,9 @@ const sung = (ns: SungNote[]) => ns.filter((n) => !n.syl.melisma).map((n) => n.s
 const texts = (s: Syllable[]) => s.map((x) => x.text);
 
 describe("tunes", () => {
+  // the songbook's songs have their own line lengths (songbook.test.ts)
   test("every phrase of a tune is as long as the others, and ends on a held note (room for the breath)", () => {
-    for (const t of TUNES) {
+    for (const t of TUNES.filter((t) => !/^(en|hi|bn):/.test(t.id))) {
       const lens = t.phrases.map((p) => beats(p.map(([, b]) => ({ beats: b }))));
       expect(new Set(lens).size).toBe(1);
       for (const p of t.phrases) expect(p[p.length - 1][1]).toBeGreaterThanOrEqual(1.5);
@@ -44,7 +45,7 @@ describe("fitting a line to a phrase", () => {
   };
   test("as many syllables as notes: one each, the tune unchanged", () => {
     const ns = check("one two three four five six sev");
-    expect(ns.map((n) => [n.midi, n.beats])).toEqual(phrase);
+    expect(ns.map((n) => [n.midi, n.beats])).toEqual(phrase.map(([m, b]) => [m, b]));
   });
   test("more syllables: long notes split, same pitches", () => {
     const ns = check("this line has a lot more syllables than notes");
@@ -91,10 +92,10 @@ describe("lyrics into lines", () => {
 describe("a whole song", () => {
   test("every tune sings its own la-la exactly, note for note", () => {
     for (const t of TUNES) {
-      const { notes: ns, from } = fitSong(t, lyricsToSyllables(la(t)));
-      expect(from).toEqual(ns.map((_, i) => i));
-      expect(ns.map((n) => [n.midi, n.beats])).toEqual(t.phrases.flat());
-      expect(ns.every((n) => !n.syl.melisma)).toBe(true);
+      const { notes: ns, from } = asWritten(t, lyricsToSyllables(la(t)))!, all = t.phrases.flat();
+      expect(ns.map((n) => [n.midi, n.beats])).toEqual(all.map(([m, b]) => [m, b]));
+      expect(ns.map((n) => !!n.syl.melisma)).toEqual(all.map((n) => !!n[2]));
+      expect(new Set(from).size).toBe(all.filter((n) => !n[2]).length);
     }
   });
   test("more lines than phrases go round the tune again, shifted by the body's octave", () => {

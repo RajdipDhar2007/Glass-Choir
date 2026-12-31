@@ -9,7 +9,7 @@
  */
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
-import { g2p, zh } from "./speech.ts";
+import { g2p, readsEnglish, zh } from "./speech.ts";
 import { hasHan, lyricsToSyllables, type DialectPreset, type Lang, type Syllable } from "../wasm/engine.ts";
 import { planSong, planNoteOn, planNoteOff, planMelisma } from "../wasm/engine.ts";
 import { EXHALE_LABEL } from "../wasm/engine.ts";
@@ -17,7 +17,7 @@ import type { Gesture } from "../wasm/types.ts";
 import { registerOf, type BodyMix } from "./body.ts";
 import type { BodyName } from "../worklet/protocol.ts";
 import { isLatin, TUNES } from "../song/tunes.ts";
-import { fitSong, la } from "../song/fit.ts";
+import { asWritten, fitSong, la } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
 export interface RollNote {
@@ -33,7 +33,7 @@ export const roll: { notes: RollNote[] } = { notes: [] };
 
 export const DEFAULT_LYRICS = "Hello there, I am a voice made of air.";
 /** the opening words in each language (choosing the other language swaps one for the other) */
-const DEFAULT_LYRICS_OF: Record<Lang, string> = { en: DEFAULT_LYRICS, tr: "Merhaba, ben havadan yapılmış bir sesim.", es: "Hola, soy una voz hecha de aire.", fi: "Hei, olen ilmasta tehty ääni." };
+const DEFAULT_LYRICS_OF: Record<Lang, string> = { en: DEFAULT_LYRICS, tr: "Merhaba, ben havadan yapılmış bir sesim.", es: "Hola, soy una voz hecha de aire.", fi: "Hei, olen ilmasta tehty ääni.", hi: "नमस्ते, मैं हवा से बनी एक आवाज़ हूँ।", bn: "নমস্কার, আমি বাতাসে গড়া একটি কণ্ঠ।" };
 
 /** sung when the lyrics are empty */
 const AH: Syllable = { text: "ah", onset: [], nucleus: { ipa: "ɑ", stress: 1 }, coda: [], wordEnd: true, phraseEnd: false };
@@ -88,7 +88,7 @@ function kept(): { lyrics: string; lang: Lang; own: OwnWords | null; dialect: Di
     const own = k.own as Partial<OwnWords> | null | undefined;
     return {
       lyrics: typeof k.lyrics === "string" ? k.lyrics : d.lyrics,
-      lang: k.lang === "tr" || k.lang === "es" || k.lang === "fi" ? k.lang : d.lang,
+      lang: isLatin(k.lang as Lang) ? (k.lang as Lang) : d.lang,
       own: typeof own?.lyrics === "string" && typeof own.lang === "string" && Object.hasOwn(DEFAULT_LYRICS_OF, own.lang) ? { lyrics: own.lyrics, lang: own.lang } : null,
       dialect: k.dialect === "rioplatense" || k.dialect === "castellano" ? k.dialect : d.dialect,
       tune: TUNES.some((t) => t.id === k.tune) ? (k.tune as string) : d.tune,
@@ -149,20 +149,20 @@ export const useSing = create<SingState>((set, get) => ({
     const song = TUNES.find((t) => t.id === id);
     const words = song?.lyrics;
     const { lyrics, lang } = get();
-    const asWritten = TUNES.some((t) => t.lyrics === lyrics);
+    const untouched = TUNES.some((t) => t.lyrics === lyrics);
     if (words !== undefined) {
       // a demo song brings its words; one in a Latin-script language sets EN/TR/ES/FI to it (another
       // script is read by its own front end, so the language stays as chosen). The player's own
       // words and language come back with a mood
       const read: Lang = isLatin(song!.lang) ? song!.lang : lang;
-      if (!asWritten) ownWords = { lyrics, lang };
+      if (!untouched) ownWords = { lyrics, lang };
       if (lyrics !== words || lang !== read) {
         set({ lang: read });
         get().setLyrics(words);
       }
     } else {
       // the song's words, changed since, are the player's now: the ones from before it don't return
-      const own = asWritten ? ownWords : null;
+      const own = untouched ? ownWords : null;
       ownWords = null;
       if (own !== null) {
         set({ lang: own.lang });
@@ -391,7 +391,7 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const token = demoToken;
   await ready?.();
   // Turkish reads by rule: no English dictionary to wait for
-  if (useSing.getState().lang === "en")
+  if (readsEnglish(useSing.getState().lang))
     try {
       await g2p.load();
     } catch {
@@ -405,13 +405,7 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const words = own.length ? own : lyricsToSyllables(la(tune), st.lang, st.dialect);
   const shift = tune.octave[registerOf(body, register)] * 12 + st.key;
   // a demo song's own words, unedited: a syllable to each note as written (as `chimera render song`)
-  const { notes, from } =
-    tune.lyrics !== undefined && st.lyrics === tune.lyrics && own.length
-      ? {
-          notes: tune.phrases[0].map(([midi, beats], i) => ({ midi: midi + shift, beats, syl: own[i % own.length] })),
-          from: tune.phrases[0].map((_, i) => i % own.length),
-        }
-      : fitSong(tune, words, shift);
+  const { notes, from } = ((!own.length || st.lyrics === tune.lyrics) && asWritten(tune, words, shift)) || fitSong(tune, words, shift);
   if (!notes.length) return false;
   const bpm = tune.bpm * st.tempo;
   const t0 = 0.35;

@@ -25,7 +25,7 @@ Glass Choir is a singing instrument you can see through. A glass head stands on 
 
 There are no samples and no AI voice. Lungs push air through two folds of tissue, the pulse travels up a throat, past a tongue and lips, and what comes out is a voice. All of that is calculated tens of thousands of times a second, on your own device.
 
-Type any words, choose a mood, and one singer performs them. Or raise the whole choir: four singers take soprano, alto, tenor and bass, and the harmony is worked out from your tune.
+Pick one of 164 songs in English, Hindi and Bengali, or type any words and choose a mood, and one singer performs them. Or raise the whole choir: four singers take soprano, alto, tenor and bass, and the harmony is worked out from your tune.
 
 <a name="in-the-chapel"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="In the chapel"></picture>
@@ -36,6 +36,10 @@ Type any words, choose a mood, and one singer performs them. Or raise the whole 
 <tr>
 <td width="50%"><img src="docs/screens/sing.webp" width="100%" alt="Screenshot: a glass head singing in daylight, with its words lighting up and the melody drawn as notes above a keyboard"><br><sub><b>Sing.</b> Your words, any tune. Each syllable lights as it is sung.</sub></td>
 <td width="50%"><img src="docs/screens/night.webp" width="100%" alt="Screenshot: four glass heads singing by candlelight, with the four parts drawn as coloured notes"><br><sub><b>Choir, by candlelight.</b> Four parts from one melody.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screens/songbook.webp" width="100%" alt="Screenshot: the songbook open on its Hindi songs, with a search box and a button for each language"><br><sub><b>The songbook.</b> Search by name, writer or words.</sub></td>
+<td><img src="docs/screens/choir-bengali.webp" width="100%" alt="Screenshot: four glass heads singing a Bengali song in daylight, with Bengali syllables drifting from their lips"><br><sub><b>In Bengali.</b> The words drift up in their own script.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screens/play.webp" width="100%" alt="Screenshot: a close view of the glass head with coloured beads on its jaw, lips, tongue, palate and larynx, beside a vowel chart made like a stained glass window"><br><sub><b>Play.</b> Pull the glass beads to move the jaw, tongue and lips.</sub></td>
@@ -62,14 +66,24 @@ Type any words, choose a mood, and one singer performs them. Or raise the whole 
 
 | | What you do | What you get |
 |---|---|---|
-| **Sing** | Type words and pick a mood or a song. | One singer performs them. Change tempo, key, vibrato, breath and brightness, or sing the words yourself on the keys, a syllable per note. **Film it** records a tall video clip to share. |
+| **Sing** | Pick a song from the songbook, or type words and pick a mood. | One singer performs them. Change tempo, key, vibrato, breath and brightness, or sing the words yourself on the keys, a syllable per note. **Film it** records a tall video clip to share. |
 | **Choir** | Press **Raise the choir**. | Soprano, alto, tenor and bass. Choose **Hymn** (everyone sings the words), **Hum** (three voices hum under the tune) or **Round** (each voice follows the last). Set levels, solo a singer, or tap one to hush them. |
 | **Speak** | Type a sentence. | The singer says it, with a score of what the mouth is doing. A chart plays every consonant between two vowels. You can also type phonetic symbols (IPA). |
 | **Play** | Hold a glass bead and drag. | You are the tongue. Move the jaw, lips, soft palate and larynx, or slide across the vowel chart. |
 | **Bestiary** | Pick an animal. | A songbird with two voices at once, a Weddell seal, an alligator, an elephant, a cat and a sperm whale. Shape each voice, or play it on the keys. |
 | **Beatbox** | Tap petals in the rose window. | Ten mouth sounds, sixteen steps. Each ring is a sound and each petal is a step. Tap the centre to start. You can also write the beat as text. |
 
-**Languages.** Type in English, Turkish, Spanish or Finnish, or use the native letters of Mandarin, Japanese, Korean and Russian. Song, choir and speech all read them.
+## The songbook
+
+| Language | Songs | What is in it |
+|---|---|---|
+| **English** | 56 | Carols, nursery rhymes, folk songs, spirituals and old favourites, from *Jingle Bells* to *Danny Boy*. |
+| **Hindi** | 53 | 7 sung to their traditional tunes, such as *Om Jai Jagdish Hare* and *Raghupati Raghav*. For the other 46, the words are by Kabir, Mirabai, Tulsidas, Ghalib and others or are traditional, and the tunes are new, written for this songbook in a named raga. |
+| **Bengali** | 55 | Songs by Rabindranath Tagore, from *Purano Sei Diner Kotha* to *Ekla Cholo Re*, with melodies read from the printed notation. |
+
+Every song is one whose words and tune are out of copyright or were written for this songbook, so recent hits are not here. Any song also takes your own words: type over the lyrics and they are fitted to the tune. In Hindi and Bengali, `ऽ` or `ঽ` after a letter keeps its short vowel sung.
+
+**Languages.** Type in English, Hindi, Bengali, Turkish, Spanish or Finnish, or use the native letters of Mandarin, Japanese, Korean and Russian. Song, choir and speech all read them.
 
 **Voices.** Blend freely between a male, a female and a child's body, and the glass head changes with the voice.
 
@@ -143,7 +157,7 @@ crates/chimera/       the voice: airway, folds, animals, languages (Rust)
 crates/chimera-wasm/  the same engine for the browser
 src/worklet/          runs the engine on the audio thread
 src/voice/            what the singer is doing, speech and singing
-src/song/             tunes, fitting words to them, filming
+src/song/             the songbook, tunes, fitting words to them, filming
 src/choir/            harmony, the four voices, WAV files
 src/audio/            the sound path and the rooms
 src/world/            the chapel, glass, animals, rose window and camera

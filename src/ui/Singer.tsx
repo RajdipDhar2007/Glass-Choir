@@ -76,7 +76,7 @@ export function SingerSection({ speak = false }: { speak?: boolean }) {
   );
 }
 
-const LANGS: { value: Lang; label: string }[] = [{ value: "en", label: "English" }, { value: "tr", label: "Türkçe" }, { value: "es", label: "Español" }, { value: "fi", label: "Suomi" }];
+const LANGS: { value: Lang; label: string }[] = [{ value: "en", label: "English" }, { value: "hi", label: "हिन्दी" }, { value: "bn", label: "বাংলা" }, { value: "tr", label: "Türkçe" }, { value: "es", label: "Español" }, { value: "fi", label: "Suomi" }];
 /** The language typed words are read in; Mandarin, Japanese, Korean and Russian are known by their own letters. */
 export function LangPick(p: { value: Lang; onChange: (l: Lang) => void; off?: boolean; children?: React.ReactNode }) {
   const { dialect, setDialect } = useSing();

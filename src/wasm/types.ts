@@ -216,8 +216,9 @@ export interface Plan {
 
 /** The language Latin-script words are read in: their script can't tell English, Turkish, Spanish
  *  and Finnish apart, so the player chooses (Rust's `syllables::Lang`). Hangul and Cyrillic go to
- *  their own front ends. */
-export type Lang = "en" | "tr" | "es" | "fi";
+ *  their own front ends, and so do Hindi and Bengali: choosing one of those says what the player is
+ *  writing, and Latin words among them are read as English. */
+export type Lang = "en" | "tr" | "es" | "fi" | "hi" | "bn";
 
 export interface Phrase {
   segments: Segment[];

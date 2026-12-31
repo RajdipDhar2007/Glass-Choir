@@ -6,12 +6,12 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { ROOMS, roomBuffer } from "../audio/room.ts";
-import { fitSong, la } from "../song/fit.ts";
+import { asWritten, fitSong, la } from "../song/fit.ts";
 import { TUNES } from "../song/tunes.ts";
 import { VoiceModel } from "../voice/analysis.ts";
 import type { BodyMix } from "../voice/body.ts";
 import { useSing } from "../voice/singing.ts";
-import { g2p, zh } from "../voice/speech.ts";
+import { g2p, readsEnglish, zh } from "../voice/speech.ts";
 import { useStore } from "../voice/store.ts";
 import { chimeraModule } from "../wasm/chimera.ts";
 import { hasHan, lyricsToSyllables, planSong, type SungNote } from "../wasm/engine.ts";
@@ -182,7 +182,7 @@ async function saving(f: (t: Take) => Promise<void>): Promise<void> {
 /** The song as it stands, planned and being sung by the workers (kept until something changes it). */
 async function prepare(): Promise<Take> {
   const sing = useSing.getState(), st = useChoir.getState();
-  if (sing.lang === "en") await g2p.load().catch(() => {});
+  if (readsEnglish(sing.lang)) await g2p.load().catch(() => {});
   if (hasHan(sing.lyrics)) await zh.load().catch(() => {});
   const tune = TUNES.find((t) => t.id === sing.tune) ?? TUNES[0];
   const rate = engine.light ? 32000 : 48000;
@@ -190,9 +190,7 @@ async function prepare(): Promise<Take> {
   if (take?.key === key) return take;
   drop();
   const own = lyricsToSyllables(sing.lyrics, sing.lang, sing.dialect), words = own.length ? own : lyricsToSyllables(la(tune), sing.lang, sing.dialect);
-  const melody: SungNote[] = tune.lyrics !== undefined && sing.lyrics === tune.lyrics && own.length
-    ? tune.phrases[0].map(([midi, beats], i) => ({ midi, beats, syl: own[i % own.length] }))
-    : fitSong(tune, words).notes;
+  const melody: SungNote[] = (((!own.length || sing.lyrics === tune.lyrics) && asWritten(tune, words)) || fitSong(tune, words)).notes;
   if (!melody.length) throw new Error("There are no words to sing yet");
   const shift = sopranoShift(melody) + sing.key;
   for (const n of melody) n.midi += shift;

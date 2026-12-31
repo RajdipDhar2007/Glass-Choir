@@ -2,11 +2,11 @@
 import { engine } from "../audio/AudioEngine.ts";
 import { ROOMS, type Room } from "../audio/room.ts";
 import { useChoir } from "../choir/choir.ts";
-import { TUNES } from "../song/tunes.ts";
+import { isLatin, TUNES } from "../song/tunes.ts";
 import { useSing } from "../voice/singing.ts";
 import { useSpeech } from "../voice/speech.ts";
 import { useStore, type Mode } from "../voice/store.ts";
-import { creatureById, formatBeat, parseBeat } from "../wasm/engine.ts";
+import { creatureById, formatBeat, parseBeat, type Lang } from "../wasm/engine.ts";
 
 export const MODES: readonly Mode[] = ["play", "speak", "sing", "choir", "bestiary", "beatbox"];
 const TAG = "#s=";
@@ -40,7 +40,7 @@ export function openShared(hash = location.hash): boolean {
   const b = Array.isArray(o.b) ? o.b.map((v) => num(v, 0, 1)) : [];
   if (b.length === 2 && b[0] !== null && b[1] !== null) st.setBody({ female: b[0], child: b[1] });
   if (typeof o.r === "string" && Object.hasOwn(ROOMS, o.r)) engine.setRoom(o.r as Room);
-  if (o.l === "en" || o.l === "tr" || o.l === "es" || o.l === "fi") g.setLang(o.l);
+  if (typeof o.l === "string" && isLatin(o.l as Lang)) g.setLang(o.l as Lang);
   if (o.d === "neutro" || o.d === "rioplatense" || o.d === "castellano") g.setDialect(o.d);
   if (m === "sing" || m === "choir") {
     if (words !== null) g.setLyrics(words);
