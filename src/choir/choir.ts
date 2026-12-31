@@ -6,7 +6,8 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { ROOMS, roomBuffer } from "../audio/room.ts";
-import { asWritten, fitSong, la } from "../song/fit.ts";
+import { fitWords, la } from "../song/fit.ts";
+import { findTune } from "../song/own.ts";
 import { TUNES } from "../song/tunes.ts";
 import { VoiceModel } from "../voice/analysis.ts";
 import type { BodyMix } from "../voice/body.ts";
@@ -184,13 +185,13 @@ async function prepare(): Promise<Take> {
   const sing = useSing.getState(), st = useChoir.getState();
   if (readsEnglish(sing.lang)) await g2p.load().catch(() => {});
   if (hasHan(sing.lyrics)) await zh.load().catch(() => {});
-  const tune = TUNES.find((t) => t.id === sing.tune) ?? TUNES[0];
+  const tune = findTune(sing.tune) ?? TUNES[0];
   const rate = engine.light ? 32000 : 48000;
   const key = JSON.stringify([sing.lyrics, sing.lang, sing.dialect, tune.id, sing.tempo, sing.key, st.style, rate]);
   if (take?.key === key) return take;
   drop();
-  const own = lyricsToSyllables(sing.lyrics, sing.lang, sing.dialect), words = own.length ? own : lyricsToSyllables(la(tune), sing.lang, sing.dialect);
-  const melody: SungNote[] = (((!own.length || sing.lyrics === tune.lyrics) && asWritten(tune, words)) || fitSong(tune, words)).notes;
+  const read = (s: string) => lyricsToSyllables(s, sing.lang, sing.dialect), own = read(sing.lyrics), text = own.length ? sing.lyrics : la(tune), words = own.length ? own : read(text);
+  const melody: SungNote[] = fitWords(own.length ? tune : { ...tune, lyrics: text }, text, words, (s) => read(s).length).notes;
   if (!melody.length) throw new Error("There are no words to sing yet");
   const shift = sopranoShift(melody) + sing.key;
   for (const n of melody) n.midi += shift;

@@ -84,6 +84,8 @@ Pick one of 134 songs in English, Hindi and Bengali, or type any words and choos
 
 The songs are traditional or old ones, so recent hits are not here. Any song also takes your own words: type over the lyrics and they are fitted to the tune. In Hindi and Bengali, `ऽ` or `ঽ` after a letter keeps its short vowel sung.
 
+**Bring your own song.** In the songbook, press **Add your own** and choose a MIDI file (`.mid`, `.midi` or `.kar`) from your device. Listen to its parts, pick the one that carries the tune, then type the words, one line for each line of the song. Each line is matched to its own notes, and the song joins your songbook for the singer and the choir. The file and the words stay in your browser: nothing is uploaded, and shared links leave them out.
+
 **Languages.** Type in English, Hindi, Bengali, Turkish, Spanish or Finnish, or use the native letters of Mandarin, Japanese, Korean and Russian. Song, choir and speech all read them.
 
 **Voices.** Blend freely between a male, a female and a child's body, and the glass head changes with the voice.
@@ -110,6 +112,7 @@ The choir adds one more step. It reads the melody, finds the key and chooses cho
 - **A choir.** Four-part harmony from any tune and any words, in three styles.
 - **The rose window** as a drum machine you play in 3D.
 - **Glass animals** that show the airway they call with.
+- **Your own songs**, from a tune file and your words, kept only on your device.
 - **Rooms** with their own echo.
 - **Export**: WAV, separate parts, video and share links.
 - **Speaking Russian, Japanese and Korean**, using the readers made for songs.

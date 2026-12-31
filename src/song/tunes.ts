@@ -50,6 +50,8 @@ export interface Tune {
   native?: string;
   /** whose words and tune they are */
   by?: string;
+  /** a song the player brought (own.ts): the rest after each note, in beats. Its phrases are cut to the lines of the words */
+  rests?: number[];
 }
 
 /** the demo songs the moods take their melodies from */

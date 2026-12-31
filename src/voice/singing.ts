@@ -16,8 +16,9 @@ import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
 import { registerOf, type BodyMix } from "./body.ts";
 import type { BodyName } from "../worklet/protocol.ts";
+import { everyTune, findTune } from "../song/own.ts";
 import { isLatin, TUNES } from "../song/tunes.ts";
-import { asWritten, fitSong, la } from "../song/fit.ts";
+import { fitWords, la } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
 export interface RollNote {
@@ -49,7 +50,7 @@ interface SingState {
   cursor: number;
   /** vibrato depth on held vowels (cents) */
   vibrato: number;
-  /** the tune Sing sings the words to (a TUNES id) */
+  /** the tune Sing sings the words to (a TUNES id, or one of the player's own songs) */
   tune: string;
   /** the tune's tempo, as a multiple of its own */
   tempo: number;
@@ -91,7 +92,7 @@ function kept(): { lyrics: string; lang: Lang; own: OwnWords | null; dialect: Di
       lang: isLatin(k.lang as Lang) ? (k.lang as Lang) : d.lang,
       own: typeof own?.lyrics === "string" && typeof own.lang === "string" && Object.hasOwn(DEFAULT_LYRICS_OF, own.lang) ? { lyrics: own.lyrics, lang: own.lang } : null,
       dialect: k.dialect === "rioplatense" || k.dialect === "castellano" ? k.dialect : d.dialect,
-      tune: TUNES.some((t) => t.id === k.tune) ? (k.tune as string) : d.tune,
+      tune: findTune(k.tune) ? (k.tune as string) : d.tune,
       tempo: typeof k.tempo === "number" && k.tempo >= 0.5 && k.tempo <= 1.5 ? k.tempo : d.tempo,
       key: typeof k.key === "number" && Math.abs(k.key) <= 12 ? Math.round(k.key) : d.key,
     };
@@ -146,10 +147,10 @@ export const useSing = create<SingState>((set, get) => ({
     engine.setSungVibrato(cents);
   },
   setTune: (id) => {
-    const song = TUNES.find((t) => t.id === id);
+    const song = findTune(id);
     const words = song?.lyrics;
     const { lyrics, lang } = get();
-    const untouched = TUNES.some((t) => t.lyrics === lyrics);
+    const untouched = everyTune().some((t) => t.lyrics === lyrics);
     if (words !== undefined) {
       // a demo song brings its words; one in a Latin-script language sets EN/TR/ES/FI to it (another
       // script is read by its own front end, so the language stays as chosen). The player's own
@@ -385,7 +386,7 @@ engine.onPlanned((m) => {
  * singing. `hooks` follow the run: onStart only once nothing can cancel it before it's sent.
  */
 export async function playTune(id: string, body: BodyMix, ready?: () => Promise<void>, hooks: TuneHooks = {}, register: BodyName | null = null): Promise<boolean> {
-  const tune = TUNES.find((t) => t.id === id);
+  const tune = findTune(id);
   if (!tune) return false;
   stopSinging();
   const token = demoToken;
@@ -402,10 +403,10 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const st = useSing.getState();
   // read again: the dictionary may have arrived since the words were typed
   const own = lyricsToSyllables(st.lyrics, st.lang, st.dialect);
-  const words = own.length ? own : lyricsToSyllables(la(tune), st.lang, st.dialect);
+  const read = (s: string) => lyricsToSyllables(s, st.lang, st.dialect), text = own.length ? st.lyrics : la(tune), words = own.length ? own : read(text);
   const shift = tune.octave[registerOf(body, register)] * 12 + st.key;
   // a demo song's own words, unedited: a syllable to each note as written (as `chimera render song`)
-  const { notes, from } = ((!own.length || st.lyrics === tune.lyrics) && asWritten(tune, words, shift)) || fitSong(tune, words, shift);
+  const { notes, from } = fitWords(own.length ? tune : { ...tune, lyrics: text }, text, words, (s) => read(s).length, shift);
   if (!notes.length) return false;
   const bpm = tune.bpm * st.tempo;
   const t0 = 0.35;

@@ -291,7 +291,30 @@ h2 { font: 600 22px/1.15 "Grenze", serif; color: var(--opal); }
 .book-song[aria-current] { border-color: var(--amber-l); background: #3a2c10; }
 .book-song b { font-size: 17px; font-weight: 500; line-height: 1.25; }
 .book-song small { color: var(--dim); font-size: 14px; line-height: 1.3; }
-@media (max-width: 560px) { .book-in { padding: 14px 12px 0; } .book-list ul { grid-template-columns: 1fr; } }
+.book-add { margin-left: auto; margin-right: 12px; white-space: nowrap; }
+.book header .tool { flex: none; }
+.book-list .yours { display: flex; gap: 6px; grid-column: 1 / -1; align-items: stretch; }
+.yours .book-song { flex: 1; min-width: 0; }
+.own-tools { display: flex; gap: 6px; align-items: center; }
+.book-in.form { grid-template-rows: auto 1fr; }
+.own { overflow-y: auto; margin: 0 -8px; padding: 0 8px; display: grid; gap: 12px; align-content: start; overscroll-behavior: contain; }
+.book .own h3 { position: static; padding: 0; outline: none; }
+.own-drop { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px; border: 2px dashed #55565f; border-radius: 6px; color: var(--dim); overflow-wrap: anywhere; }
+.book .own-drop input { left: 0; bottom: 0; width: 1px; min-height: 0; padding: 0; border: 0; }
+.own-drop.over { border-color: var(--amber-l); background: #2a2110; }
+.own-field { display: grid; gap: 5px; }
+.own-field > span { color: var(--dim); }
+.own .words { resize: vertical; min-height: 130px; }
+.own-tune { display: flex; gap: 8px; align-items: center; }
+.own-tune .menu { flex: 1; min-width: 0; }
+.own-fit { border: 1px solid #3a3b42; border-radius: 5px; padding: 8px 12px; }
+.own-fit summary { cursor: pointer; }
+.own-fit ol { margin: 8px 0; padding: 0 0 0 1.6em; }
+.own-fit li > span { margin-right: 10px; }
+.own-fit small { color: var(--dim); font-size: 14px; white-space: nowrap; }
+.own-fit small.odd { color: var(--amber-l); }
+.own-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 0 16px; background: #17181b; }
+@media (max-width: 560px) { .yours { flex-wrap: wrap; } .yours .book-song { flex-basis: 100%; height: auto; } .book-in { padding: 14px 12px 0; } .book-list ul { grid-template-columns: 1fr; } }
 .boot-error { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
 
 /* ---------------------------------------------------------------- narrower windows */

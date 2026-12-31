@@ -135,6 +135,76 @@ export function asWritten(tune: Tune, syls: Syllable[], shift = 0): { notes: Sun
   return { notes, from };
 }
 
+/**
+ * Where each line of words falls on a tune that came without them: one [start, end) of notes per
+ * line, in order, chosen so a line gets about a note per syllable and ends where the tune rests.
+ * Notes left over at the end aren't sung.
+ */
+export function cutToLines(notes: readonly Note[], rests: readonly number[], counts: readonly number[]): [number, number][] {
+  const N = notes.length, L = counts.length, own = [0];
+  for (const n of notes) own.push(own[own.length - 1] + (n[2] ? 0 : 1));
+  // ending a line after note j: free at a rest, dearer the less the tune pauses there
+  const pause = notes.map((n, j) => (j === N - 1 || rests[j] >= 0.5 ? 0 : rests[j] >= 0.2 ? 0.8 : n[1] >= 1.5 ? 1.4 : 3.2));
+  let cost = new Float64Array(N + 1).fill(Infinity);
+  cost[0] = 0;
+  const from: Int32Array[] = [];
+  for (let l = 0; l < L; l++) {
+    const next = new Float64Array(N + 1).fill(Infinity), back = new Int32Array(N + 1).fill(-1), c = counts[l], most = 2 * c + 6;
+    for (let a = 0; a < N; a++) {
+      if (cost[a] === Infinity) continue;
+      for (let b = a + 1; b <= N && own[b] - own[a] <= most; b++) {
+        if (b < N && notes[b][2]) continue;
+        const m = own[b] - own[a], v = cost[a] + (m < c ? 1.6 * (c - m) : m - c) + pause[b - 1];
+        if (v < next[b]) (next[b] = v), (back[b] = a);
+      }
+    }
+    cost = next;
+    from.push(back);
+  }
+  let end = 0;
+  for (let b = 1; b <= N; b++) if (cost[b] < (end ? cost[end] : Infinity)) end = b;
+  if (!end) return [];
+  const out: [number, number][] = [];
+  for (let l = L - 1; l >= 0; l--) {
+    const a = from[l][end];
+    out.unshift([a, end]);
+    end = a;
+  }
+  return out;
+}
+
+/** The player's own song: line by line (`counts`: the syllables in each), round again when there are more words than tune. */
+function fitOwn(tune: Tune, syls: Syllable[], counts: number[], shift: number): { notes: SungNote[]; from: number[]; cuts: [number, number][] } | null {
+  if (!counts.length || counts.reduce((a, b) => a + b, 0) !== syls.length) return null;
+  let flat = tune.phrases.flat(), rests = tune.rests!;
+  const once = flat.filter((n) => !n[2]).length, rounds = Math.min(12, Math.ceil(syls.length / (once * 1.3)));
+  if (rounds > 1) (flat = Array.from({ length: rounds }, () => flat).flat()), (rests = Array.from({ length: rounds }, () => rests).flat());
+  const cuts = cutToLines(flat, rests, counts);
+  if (cuts.length !== counts.length) return null;
+  const notes: SungNote[] = [], from: number[] = [];
+  let at = 0;
+  cuts.forEach(([a, b], l) => {
+    const phrase = flat.slice(a, b), line = syls.slice(at, at + counts[l]).map((s, i) => (i === counts[l] - 1 ? { ...s, phraseEnd: true } : s));
+    const f = asWritten({ ...tune, phrases: [phrase] }, line, shift) ?? fitLine(line, phrase.map(([m, x]): Note => [m + shift, x]));
+    notes.push(...f.notes);
+    from.push(...f.from.map((i) => i + at));
+    at += counts[l];
+  });
+  return { notes, from, cuts };
+}
+
+/**
+ * Words onto a tune, whichever kind it is. `count` gives the syllables in one line of `text`; `syls`
+ * are the whole text's. `cuts`: for the player's own song, the notes each line of words was given.
+ */
+export function fitWords(tune: Tune, text: string, syls: Syllable[], count: (line: string) => number, shift = 0): { notes: SungNote[]; from: number[]; cuts?: [number, number][] } {
+  if (tune.rests) {
+    const own = fitOwn(tune, syls, text.split("\n").map(count).filter((n) => n > 0), shift);
+    if (own) return own;
+  }
+  return (text === tune.lyrics && asWritten(tune, syls, shift)) || fitSong(tune, syls, shift);
+}
+
 /** The words a tune is sung on when none are given: "la" on every note that isn't held. */
 export function la(tune: Tune): string {
   return tune.phrases.map((p) => p.filter((n) => !n[2]).map(() => "la").join(" ")).join("\n");

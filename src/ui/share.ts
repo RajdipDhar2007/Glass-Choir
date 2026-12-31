@@ -2,6 +2,7 @@
 import { engine } from "../audio/AudioEngine.ts";
 import { ROOMS, type Room } from "../audio/room.ts";
 import { useChoir } from "../choir/choir.ts";
+import { isOwn } from "../song/own.ts";
 import { isLatin, TUNES } from "../song/tunes.ts";
 import { useSing } from "../voice/singing.ts";
 import { useSpeech } from "../voice/speech.ts";
@@ -22,7 +23,9 @@ export function unpack(s: string): Record<string, unknown> | null {
 }
 
 export function shareLink(): string {
-  const st = useStore.getState(), g = useSing.getState(), m = st.mode, song = { w: g.lyrics.slice(0, 1200), l: g.lang, d: g.dialect, t: g.tune, s: g.tempo, k: g.key };
+  const st = useStore.getState(), g = useSing.getState(), m = st.mode;
+  // a song the player brought stays on their device: neither its tune nor its words go in a link
+  const song = { ...(isOwn(g.tune) ? {} : { w: g.lyrics.slice(0, 1200), t: g.tune }), l: g.lang, d: g.dialect, s: g.tempo, k: g.key };
   const o: Record<string, unknown> = { m, b: [st.body.female, st.body.child].map((x) => Math.round(x * 100) / 100), r: engine.room };
   if (m === "sing") Object.assign(o, song);
   if (m === "choir") Object.assign(o, song, { y: useChoir.getState().style });

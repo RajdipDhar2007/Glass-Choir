@@ -4,6 +4,8 @@ import { ROOMS, type Room } from "../audio/room.ts";
 import { useStore, type Mode } from "../voice/store.ts";
 import { Chip, Segmented, Slider } from "./parts.tsx";
 import { shareLink } from "./share.ts";
+import { isOwn } from "../song/own.ts";
+import { useSing } from "../voice/singing.ts";
 
 const NAV: { id: Mode; label: string; hue: string; lit: string; what: string; icon: ReactNode }[] = [
   { id: "sing", label: "Sing", hue: "#c97a0c", lit: "#ffc04a", what: "Your words to any tune", icon: <><ellipse cx="13" cy="37" rx="4.6" ry="3.6" /><path d="M16 37V20l9-3v5l-7 2.4V37z" /></> },
@@ -57,10 +59,10 @@ const I = ({ d, fill }: { d: string; fill?: boolean }) => <svg viewBox="0 0 24 2
 export function Tools(p: { day: boolean; setDay: (d: boolean) => void; bare: boolean; setBare: (b: boolean) => void; say: (s: string) => void; about: () => void }) {
   const { volume, setVolume, view, setView } = useStore(), [room, setRoom] = useState<Room>(engine.room);
   const share = async () => {
-    const url = shareLink();
+    const url = shareLink(), m = useStore.getState().mode, left = (m === "sing" || m === "choir") && isOwn(useSing.getState().tune);
     try {
       await navigator.clipboard.writeText(url);
-      p.say("Link copied. It holds everything you typed and chose here.");
+      p.say(left ? "Link copied, without your own song: that stays on this device." : "Link copied. It holds everything you typed and chose here.");
     } catch {
       history.replaceState(null, "", url);
       p.say("The link is in the address bar, ready to copy.");

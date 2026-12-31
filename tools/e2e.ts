@@ -4,6 +4,7 @@
  */
 import { chromium, type BrowserContextOptions, type Page } from "playwright-core";
 import { readFileSync } from "node:fs";
+import { meta, midi, notes, tempo } from "../tests/midi-maker.ts";
 
 const URL_ = process.env.URL ?? "http://127.0.0.1:5327/";
 const args = ["--ignore-gpu-blocklist", "--enable-gpu", "--autoplay-policy=no-user-gesture-required", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])];
@@ -189,6 +190,61 @@ const GROUPS: Record<string, () => Promise<void>> = {
       await p.keyboard.press("Escape");
       ok(`${name}: Escape closes the book`, !(await p.locator("dialog[open]").count()));
       if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/book-${name}-closed.png` });
+    });
+  },
+  // a tune file and words of the player's own: added, sung, changed, kept over a reload, removed
+  own: async () => {
+    const mary: [number, number, number][] = [[64, 0, 1], [62, 1, 1], [60, 2, 1], [62, 3, 1], [64, 4, 1], [64, 5, 1], [64, 6, 1], [62, 8, 1], [62, 9, 1], [62, 10, 2], [64, 12, 1], [67, 13, 1], [67, 14, 2]];
+    const file = { name: "mary_lamb.mid", mimeType: "audio/midi", buffer: Buffer.from(midi([[tempo(0, 110)], [meta(0, 3, "Bass"), ...notes(mary.map(([m, t, d]) => [m - 28, t, d]), 1)], [meta(0, 3, "Vocals"), ...notes(mary)]])) };
+    for (const [name, size] of [["wide", WIDE], ["phone", PHONE]] as const) await open(size, async (p) => {
+      const sent: string[] = [];
+      await quiet(p);
+      await nav(p, "Sing");
+      const book = () => p.locator(".song-btn").click(), add = () => p.getByRole("button", { name: "Add your own song" }).click();
+      await book();
+      await add();
+      p.on("request", (r) => /^https?:/.test(r.url()) && !r.url().startsWith(URL_) && sent.push(r.url()));
+      p.on("request", (r) => r.method() !== "GET" && sent.push(r.url()));
+      const input = p.getByLabel("Tune file");
+      await input.setInputFiles({ name: "song.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("ID3 this is not a midi file at all") });
+      ok(`${name}: a file that isn't a tune is refused kindly`, (await p.locator(".own [role=alert]").innerText()).includes("isn’t a MIDI file"));
+      await input.setInputFiles(file);
+      ok(`${name}: the sung part is picked`, (await p.getByLabel("Melody").locator("option:checked").innerText()).startsWith("Vocals"));
+      ok(`${name}: it is named from the file`, (await p.getByLabel("Name").inputValue()) === "Mary lamb");
+      ok(`${name}: it can't be added without words`, await p.getByRole("button", { name: "Add to my songs" }).isDisabled());
+      await p.getByRole("button", { name: "Listen" }).click();
+      ok(`${name}: the tune can be heard first`, await p.locator(".own-tune").getByRole("button", { name: "Stop" }).isVisible());
+      await p.getByLabel("Words, one line").fill("Mary had a little lamb\nLittle lamb, little lamb");
+      await p.keyboard.press("Escape");
+      await book();
+      await add();
+      ok(`${name}: closing by accident loses nothing`, (await p.getByLabel("Words, one line").inputValue()).startsWith("Mary had"));
+      await p.locator(".own-fit summary").click();
+      ok(`${name}: each line shows its fit`, (await p.locator(".own-fit li small").allInnerTexts()).join() === "7 syllables, 7 notes,6 syllables, 6 notes", await p.locator(".own-fit li small").allInnerTexts());
+      ok(`${name}: the form fits`, (await overflow(p)) <= 0 && (await p.locator(".own").evaluate((e) => e.scrollWidth - e.clientWidth)) <= 0);
+      if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/own-${name}.png` });
+      await p.getByRole("button", { name: "Add to my songs" }).click();
+      ok(`${name}: it is chosen, with its words`, (await p.locator(".song-btn b").innerText()) === "Mary lamb" && (await p.evaluate(() => w.sing.getState().lyrics)).startsWith("Mary had"));
+      await p.locator(".rail .main-btn, .main-btn").first().click();
+      ok(`${name}: it is sung`, await p.waitForFunction(() => w.sing.getState().at >= 3, null, { timeout: 15000 }).then(() => true, () => false));
+      ok(`${name}: and heard`, (await loudness(p, 1200)) > 0.02);
+      await p.reload();
+      await p.waitForSelector(".opening.ready", { timeout: 40000 });
+      await quiet(p);
+      await nav(p, "Sing");
+      ok(`${name}: it is still here after a reload`, (await p.locator(".song-btn b").innerText()) === "Mary lamb");
+      await book();
+      await p.getByRole("button", { name: /^Yours, 1/ }).click();
+      if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/own-${name}-list.png` });
+      await p.getByRole("button", { name: "Change Mary lamb" }).click();
+      await p.getByLabel("Name").fill("My lamb");
+      await p.getByRole("button", { name: "Save changes" }).click();
+      ok(`${name}: it can be changed`, (await p.locator(".song-btn b").innerText()) === "My lamb");
+      await book();
+      await p.getByRole("button", { name: "Remove My lamb" }).click();
+      await p.getByRole("button", { name: "Remove My lamb for good" }).click();
+      ok(`${name}: and removed`, (await p.getByRole("button", { name: /^Yours, 0/ }).count()) === 1 && (await p.evaluate(() => localStorage.getItem("glass-choir-own-songs"))) === "[]");
+      ok(`${name}: nothing was sent anywhere`, !sent.length, sent);
     });
   },
   // every song picked by hand from the book, heard, and its words lit: four pages at once
