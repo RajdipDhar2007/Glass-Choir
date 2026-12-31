@@ -73,7 +73,8 @@ Pick one of 164 songs in English, Hindi and Bengali, or type any words and choos
 | **Bestiary** | Pick an animal. | A songbird with two voices at once, a Weddell seal, an alligator, an elephant, a cat and a sperm whale. Shape each voice, or play it on the keys. |
 | **Beatbox** | Tap petals in the rose window. | Ten mouth sounds, sixteen steps. Each ring is a sound and each petal is a step. Tap the centre to start. You can also write the beat as text. |
 
-## The songbook
+<a name="the-songbook"></a>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-book-still.webp"><img src="docs/art/title-book.webp" width="100%" alt="The songbook"></picture>
 
 | Language | Songs | What is in it |
 |---|---|---|
