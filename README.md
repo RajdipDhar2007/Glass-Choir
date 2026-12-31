@@ -25,7 +25,7 @@ Glass Choir is a singing instrument you can see through. A glass head stands on 
 
 There are no samples and no AI voice. Lungs push air through two folds of tissue, the pulse travels up a throat, past a tongue and lips, and what comes out is a voice. All of that is calculated tens of thousands of times a second, on your own device.
 
-Pick one of 164 songs in English, Hindi and Bengali, or type any words and choose a mood, and one singer performs them. Or raise the whole choir: four singers take soprano, alto, tenor and bass, and the harmony is worked out from your tune.
+Pick one of 134 songs in English, Hindi and Bengali, or type any words and choose a mood, and one singer performs them. Or raise the whole choir: four singers take soprano, alto, tenor and bass, and the harmony is worked out from your tune.
 
 <a name="in-the-chapel"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-see-still.webp"><img src="docs/art/title-see.webp" width="100%" alt="In the chapel"></picture>
@@ -79,10 +79,10 @@ Pick one of 164 songs in English, Hindi and Bengali, or type any words and choos
 | Language | Songs | What is in it |
 |---|---|---|
 | **English** | 56 | Carols, nursery rhymes, folk songs, spirituals and old favourites, from *Jingle Bells* to *Danny Boy*. |
-| **Hindi** | 53 | 7 sung to their traditional tunes, such as *Om Jai Jagdish Hare* and *Raghupati Raghav*. For the other 46, the words are by Kabir, Mirabai, Tulsidas, Ghalib and others or are traditional, and the tunes are new, written for this songbook in a named raga. |
+| **Hindi** | 23 | Aartis, bhajans, mantras and the national songs, each sung to the tune people know, from *Om Jai Jagdish Hare* to *Raghupati Raghav*. |
 | **Bengali** | 55 | Songs by Rabindranath Tagore, from *Purano Sei Diner Kotha* to *Ekla Cholo Re*, with melodies read from the printed notation. |
 
-Every song is one whose words and tune are out of copyright or were written for this songbook, so recent hits are not here. Any song also takes your own words: type over the lyrics and they are fitted to the tune. In Hindi and Bengali, `ऽ` or `ঽ` after a letter keeps its short vowel sung.
+The songs are traditional or old ones, so recent hits are not here. Any song also takes your own words: type over the lyrics and they are fitted to the tune. In Hindi and Bengali, `ऽ` or `ঽ` after a letter keeps its short vowel sung.
 
 **Languages.** Type in English, Hindi, Bengali, Turkish, Spanish or Finnish, or use the native letters of Mandarin, Japanese, Korean and Russian. Song, choir and speech all read them.
 

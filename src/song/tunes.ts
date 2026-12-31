@@ -50,8 +50,6 @@ export interface Tune {
   native?: string;
   /** whose words and tune they are */
   by?: string;
-  /** the raga of a tune written for this songbook, for words that have no one tune of their own */
-  raga?: string;
 }
 
 /** the demo songs the moods take their melodies from */

@@ -12,10 +12,27 @@ const { asWritten } = await import("../src/song/fit.ts");
 new EnglishG2P().setDictionaryText(gunzipSync(new Uint8Array(readFileSync(new URL("../public/data/cmudict.txt.gz", import.meta.url)))).toString());
 const book = TUNES.filter((t) => /^(en|hi|bn):/.test(t.id));
 
-test("more than fifty songs in each of English, Hindi and Bengali, none twice", () => {
-  for (const l of ["en", "hi", "bn"]) expect(book.filter((t) => t.lang === l).length, l).toBeGreaterThan(50);
+test("a full book in English, Hindi and Bengali, none twice", () => {
+  for (const [l, least] of [["en", 50], ["hi", 22], ["bn", 50]] as const) expect(book.filter((t) => t.lang === l).length, l).toBeGreaterThan(least);
   expect(new Set(book.map((t) => t.lyrics)).size).toBe(book.length);
   expect(new Set(book.map((t) => JSON.stringify(t.phrases.map((p) => p.map((n) => n[0] - t.phrases[0][0][0]))))).size).toBeGreaterThan(book.length - 6);
+});
+
+test("the Hindi songs are the tunes people know: how their first lines go, from Sa", () => {
+  // semitones from the tonic, a number to each note; taken from published notation and checked against recordings
+  const opens: [string, number, number[]][] = [
+    ["hi:om-jai-jagdish", 0, [0, 0, 0, 0, -1, 0, 2]],
+    ["hi:jai-ganesh", 0, [0, 0, 2, 4, 4, 4]],
+    ["hi:raghupati", 7, [7, 7, 7, 6, 7, 5, 4, 5, 9, 11, 12]],
+    ["hi:hanuman-chalisa", 0, [0, 0, 2, 2, 5, 4, 5, 7, 5, 4, 2, 4]],
+    ["hi:achyutam", 0, [0, 2, 4, 4, 5, 4, 2, 0, 2, 2, 4, 2]],
+  ];
+  for (const [id, sa, want] of opens) {
+    const p = book.find((t) => t.id === id)!.phrases[0].map((n) => n[0]);
+    expect(p.map((m) => m - p[0] + sa), id).toEqual(want);
+  }
+  // no tune made up for famous words
+  expect(book.filter((t) => t.lang === "hi" && "raga" in t).length).toBe(0);
 });
 
 test("every line of words is a phrase, a syllable to each note, and each song plans from start to end", () => {

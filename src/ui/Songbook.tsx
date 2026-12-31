@@ -13,8 +13,8 @@ const TABS = [
   { id: "any", label: "Tunes for any words", has: (t: Tune) => t.lang === undefined },
 ];
 const count = new Map(TABS.map((t) => [t.id, TUNES.filter(t.has).length]));
-const about = (t: Tune) => [t.native ? t.name : null, t.by, t.raga && `new tune in raga ${t.raga}`].filter(Boolean).join(" · ");
-const found = TUNE_MENU.map((e) => ({ ...e, text: plain([e.tune.name, e.tune.native, e.tune.by, e.tune.raga, e.tune.lyrics].filter(Boolean).join(" ")) }));
+const about = (t: Tune) => [t.native ? t.name : null, t.by].filter(Boolean).join(" · ");
+const found = TUNE_MENU.map((e) => ({ ...e, text: plain([e.tune.name, e.tune.native, e.tune.by, e.tune.lyrics].filter(Boolean).join(" ")) }));
 
 export function Songbook({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const [open, setOpen] = useState(false), [tab, setTab] = useState("all"), [q, setQ] = useState(""), d = useRef<HTMLDialogElement>(null), list = useRef<HTMLDivElement>(null);
