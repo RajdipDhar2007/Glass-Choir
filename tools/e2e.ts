@@ -226,8 +226,8 @@ const GROUPS: Record<string, () => Promise<void>> = {
     ok("a number key hits a sound", (await loudness(p, 400)) > 0.05);
   }),
   page: () => open(WIDE, async (p) => {
-    ok("the credit is on the opening", await p.locator(".opening .corner").isVisible());
-    ok("and so is the original's author", (await p.locator(".thanks").innerText()).includes("Jameson Hodge"));
+    const under = async (name: string, by: string) => { const a = (await p.locator(name).boundingBox())!, b = (await p.locator(by).boundingBox())!; return b.y >= a.y + a.height * 0.6 && b.y < a.y + a.height + 30 && Math.abs(a.x - b.x) < 12; };
+    ok("the maker is written under the name", await under(".opening .big-mark", ".opening .by"));
     await quiet(p);
     await p.getByRole("button", { name: "Change to candlelight" }).click();
     await p.waitForFunction(() => w.stage.chapel.day.value === 0);
@@ -241,10 +241,10 @@ const GROUPS: Record<string, () => Promise<void>> = {
     ok("the glass can be hidden", await p.evaluate(() => !w.store.getState().view.face));
     await p.locator(".pop-box .chip", { hasText: "Only the chapel" }).click();
     await p.waitForTimeout(1000);
-    ok("the panels can be put away", !(await p.locator(".rail").isVisible()) && (await p.locator(".corner").first().isVisible()));
+    ok("the panels can be put away", !(await p.locator(".rail").isVisible()));
     await p.getByRole("button", { name: "Bring back the panels" }).click();
-    await p.getByRole("button", { name: "About and credits" }).click();
-    ok("credits open", await p.locator("dialog[open]").isVisible());
+    await p.getByRole("button", { name: "About", exact: true }).click();
+    ok("about opens", await p.locator("dialog[open]").isVisible());
     await p.keyboard.press("Escape");
     ok("and close", !(await p.locator("dialog[open]").count()));
     await p.getByLabel("Words to sing").fill("Shared words");
@@ -265,8 +265,8 @@ const GROUPS: Record<string, () => Promise<void>> = {
       ok(`${n}: nothing sticks out sideways`, (await overflow(p)) <= 0, await overflow(p));
       const small = await p.evaluate(() => [...document.querySelectorAll<HTMLElement>("button, select, a, [role=slider]")].filter((e) => e.offsetParent && !e.closest(".keys, .steps, .chart, dialog, .opening, .syls")).map((e) => ({ t: (e.getAttribute("aria-label") ?? e.innerText).slice(0, 24), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })).filter((r) => r.h < 32 || r.w < 24));
       ok(`${n}: everything is big enough to touch`, !small.length, small);
-      const corner = await p.locator(".view .corner").boundingBox();
-      ok(`${n}: the credit is in the picture`, corner && corner.y > 0 && corner.y < 844);
+      const by = await p.locator(".top .by").boundingBox(), h1 = await p.locator("h1").boundingBox();
+      ok(`${n}: the maker is under the name`, by && h1 && by.y > h1.y + 15 && by.y < h1.y + 50);
       const covered = await p.evaluate(() => { const b = document.querySelector(".sec-lead .main-btn, .calls .main-btn")!; b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.contains(e); });
       ok(`${n}: its main button can be reached`, covered);
     }

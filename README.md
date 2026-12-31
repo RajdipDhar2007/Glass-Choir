@@ -16,8 +16,6 @@ No account, nothing to install. Works with a mouse, a touch screen, computer key
 [![Test and deploy](https://img.shields.io/github/actions/workflow/status/RajdipDhar2007/Glass-Choir/deploy.yml?style=for-the-badge&label=tests&color=14804F)](https://github.com/RajdipDhar2007/Glass-Choir/actions/workflows/deploy.yml)
 ![MIT](https://img.shields.io/badge/license-MIT-B9770E?style=for-the-badge)
 
-**The voice inside is [CHIMERA](https://github.com/jamesondh/chimera-vocal-synth) by [Jameson Hodge](https://github.com/jamesondh).** Glass Choir builds a chapel, a choir and a new instrument around it.
-
 </div>
 
 <a name="what-is-glass-choir"></a>
@@ -92,8 +90,6 @@ The choir adds one more step. It reads the melody, finds the key and chooses cho
 <a name="what-is-new-here"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-new-still.webp"><img src="docs/art/title-new.webp" width="100%" alt="What is new here"></picture>
 
-The voice engine, its languages, its animals and its mouth sounds are Jameson Hodge's work. These parts are new in Glass Choir:
-
 - **A real place.** A gothic chapel with eight nave windows, five apse windows and candles. Its light was path-traced in Blender, for noon and for candlelight.
 - **Glass singers.** Clear heads you see the voice through, with a moving mouth, visible air and words that drift from the lips.
 - **A choir.** Four-part harmony from any tune and any words, in three styles.
@@ -143,7 +139,7 @@ bun run wasm         # rebuild the engine after changing it (needs Rust with was
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-inside-still.webp"><img src="docs/art/title-inside.webp" width="100%" alt="Under the hood"></picture>
 
 ```
-crates/chimera/       the voice: airway, folds, animals, languages (Rust, by Jameson Hodge)
+crates/chimera/       the voice: airway, folds, animals, languages (Rust)
 crates/chimera-wasm/  the same engine for the browser
 src/worklet/          runs the engine on the audio thread
 src/voice/            what the singer is doing, speech and singing
@@ -160,24 +156,17 @@ tools/assets/         builds the chapel, its windows and the glass models in Ble
 - Without WebGL the voice and every panel still work, over a still picture.
 - Nothing you type or sing leaves the page.
 
-<a name="credits"></a>
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-credits-still.webp"><img src="docs/art/title-credits.webp" width="100%" alt="Credits"></picture>
-
-**[CHIMERA](https://github.com/jamesondh/chimera-vocal-synth)** by **Jameson Hodge** is the voice, and the reason this exists. Hear the original at [chimera.audio](https://www.chimera.audio/).
-
-The singer's head comes from [ICT-FaceKit](https://github.com/USC-ICT/ICT-FaceKit) by the USC Institute for Creative Technologies (MIT). The songbird is by **Johan Stringer**, the seal by **Kugatsu Tsukai 3D Models Hub** and the alligator by **Cartawampus** (all CC BY). The elephant, the cat and the stone are from [Poly Haven](https://polyhaven.com) (CC0). The full list is in [CREDITS.md](CREDITS.md).
-
 <a name="contributing"></a>
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/title-join-still.webp"><img src="docs/art/title-join.webp" width="100%" alt="Contribute: Contributing"></picture>
 
-Ideas, bug reports and new tunes are welcome. Fork it, make a branch, run `bun run test` and `bun run build`, then open a pull request. Changes to the voice itself are best offered to [CHIMERA](https://github.com/jamesondh/chimera-vocal-synth), so that everyone gets them.
+Ideas, bug reports and new tunes are welcome. Fork it, make a branch, run `bun run test` and `bun run build`, then open a pull request.
 
 <div align="center">
 
 <a href="https://github.com/RajdipDhar2007/Glass-Choir/stargazers"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/art/foot-still.webp"><img src="docs/art/foot.webp" width="100%" alt="Bravo! Gilt letters and a turning gold star in the sunlit chapel, between a glass seal and a glass songbird. Click to star Glass Choir"></picture></a>
 
-<sub>The films on this page are 3D scenes built and path traced in Blender for this README. The chapel, the glass singers and the animals are the site's own, and the screen plays its real screenshots. Models and textures from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</sub>
+<sub>The films on this page are 3D scenes built and path traced in Blender for this README. The screen in them plays the site's real screenshots.</sub>
 
-Released under the [MIT License](LICENSE). Built by [Rajdip Dhar](https://github.com/RajdipDhar2007) on the voice of [Jameson Hodge](https://github.com/jamesondh).
+Released under the [MIT License](LICENSE). Licences of the parts inside: [licences.txt](public/licences.txt).
 
 </div>

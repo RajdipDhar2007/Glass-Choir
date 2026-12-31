@@ -54,7 +54,7 @@ function Pop({ icon, label, children }: { icon: ReactNode; label: string; childr
 }
 const I = ({ d, fill }: { d: string; fill?: boolean }) => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 
-export function Tools(p: { day: boolean; setDay: (d: boolean) => void; bare: boolean; setBare: (b: boolean) => void; say: (s: string) => void; credits: () => void }) {
+export function Tools(p: { day: boolean; setDay: (d: boolean) => void; bare: boolean; setBare: (b: boolean) => void; say: (s: string) => void; about: () => void }) {
   const { volume, setVolume, view, setView } = useStore(), [room, setRoom] = useState<Room>(engine.room);
   const share = async () => {
     const url = shareLink();
@@ -87,7 +87,7 @@ export function Tools(p: { day: boolean; setDay: (d: boolean) => void; bare: boo
         <p className="hint">Drag the picture to look around; scroll or pinch to come closer.</p>
       </Pop>
       <button type="button" className="tool" onClick={() => void share()} aria-label="Copy a link to this" title="Copy a link to this"><I d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1.500-1.500" /></button>
-      <button type="button" className="tool" onClick={p.credits} aria-label="About and credits" title="About and credits"><I d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5.500M12 7.500v.1" /></button>
+      <button type="button" className="tool" onClick={p.about} aria-label="About" title="About"><I d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v5.500M12 7.500v.1" /></button>
     </div>
   );
 }

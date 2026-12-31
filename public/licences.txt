@@ -1,0 +1,51 @@
+LICENCES OF THE PARTS INSIDE GLASS CHOIR
+
+MIT License
+
+Copyright (c) 2026 Jameson Hodge (CHIMERA: the voice engine, its languages, animals and mouth sounds)
+Copyright (c) 2026 Rajdip Dhar (Glass Choir)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------
+The voice engine (crates/, src/wasm, src/worklet, and parts of src/audio,
+src/voice, src/song and tests) comes from CHIMERA and was changed here.
+Copyright (c) 2026 Jameson Hodge. MIT License, as above.
+https://github.com/jamesondh/chimera-vocal-synth
+
+Models, all changed: rebuilt as closed skins of glass, simplified, rescaled.
+- Singer's head, face shapes, gums and teeth: ICT-FaceKit, USC Institute for
+  Creative Technologies. MIT. https://github.com/USC-ICT/ICT-FaceKit
+- Songbird: "Huge red robin" by Johan Stringer. CC BY 4.0.
+  https://sketchfab.com/3d-models/1f38b9dfc95f4182a392ee18012aac03
+- Seal: "Dotted White Seal" by Kugatsu Tsukai 3D Models Hub. CC BY 4.0.
+  https://sketchfab.com/3d-models/676115a924214e8289b9e03fb9b9a4ab
+- Alligator: "An Alligator" by Cartawampus. CC BY 4.0.
+  https://sketchfab.com/3d-models/4843cb827f1c4accabc80d0b9c6da82d
+- Elephant, cat, stone, plaster, floor and wood: Poly Haven. CC0.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Letters: Grenze, Grenze Gotisch, Alegreya Sans, Gentium Book Plus.
+SIL Open Font License 1.1. https://openfontlicense.org
+
+Words: the CMU Pronouncing Dictionary (data/CMUDICT-LICENSE.txt), and
+pinyin-data and phrase-pinyin-data by mozillazg, MIT
+(data/MANDARIN-PINYIN-LICENSE.txt).
+
+Libraries: three.js, React, zustand, Vite. MIT.

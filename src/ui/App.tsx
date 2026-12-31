@@ -9,7 +9,7 @@ import { Stage } from "../world/stage.ts";
 import { Beatbox, Steps } from "./Beatbox.tsx";
 import { Bestiary } from "./Bestiary.tsx";
 import { Choir } from "./Choir.tsx";
-import { Credits } from "./Credits.tsx";
+import { About } from "./About.tsx";
 import { Handles, Readout } from "./Handles.tsx";
 import { Airway, ChoirScore, Folds, Roll, Score, Spectrogram, Spectrum, Tube } from "./instruments.tsx";
 import { Keys, Midi } from "./Keys.tsx";
@@ -52,7 +52,7 @@ function Dock({ mode }: { mode: Mode }) {
 export function App() {
   const mode = useStore((s) => s.mode), startError = useStore((s) => s.startError), overloaded = useStore((s) => s.overloaded), lightAudio = useStore((s) => s.lightAudio), steps = useStore((s) => s.beat.steps), creature = useStore((s) => s.creature);
   const canvas = useRef<HTMLCanvasElement>(null), rail = useRef<HTMLElement>(null), foot = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [entered, setEntered] = useState(false), [day, setDay] = useState(true), [bare, setBare] = useState(false), [note, setNote] = useState<string | null>(null), [credits, setCredits] = useState(false);
+  const [progress, setProgress] = useState(0), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [entered, setEntered] = useState(false), [day, setDay] = useState(true), [bare, setBare] = useState(false), [note, setNote] = useState<string | null>(null), [about, setAbout] = useState(false);
   const Panel = PANEL[mode];
 
   useEffect(() => {
@@ -151,19 +151,18 @@ export function App() {
         <canvas ref={canvas} aria-label="A gothic chapel in sunlight, where glass heads sing. Drag to look around." role="img" />
         {entered && ready && !failed && mode === "play" && <Handles />}
         {entered && (mode === "play" || mode === "speak") && <Readout speak={mode === "speak"} />}
-        <p className="corner">A Rajdip Dhar Project</p>
       </div>
       <header className="top" inert={!entered}>
-        <h1>Glass Choir</h1>
+        <div className="name"><h1>Glass Choir</h1><p className="by">A Rajdip Dhar Project</p></div>
         <Nav />
-        <Tools day={day} setDay={setDay} bare={bare} setBare={setBare} say={setNote} credits={() => setCredits(true)} />
+        <Tools day={day} setDay={setDay} bare={bare} setBare={setBare} say={setNote} about={() => setAbout(true)} />
       </header>
       <main className="rail" ref={rail} inert={!entered}><Panel key={mode} /></main>
       <div className="foot" ref={foot} inert={!entered}><Dock mode={mode} /></div>
       {bare && <button type="button" className="ghost-btn back" onClick={() => setBare(false)}>Bring back the panels</button>}
       <div className="notes" role="status">{note && <p>{note}</p>}{entered && problem && <p>{problem}</p>}</div>
-      <Opening progress={progress} ready={ready} gone={entered} shared={shared} enter={enter} choir={choir} credits={() => setCredits(true)} />
-      <Credits open={credits} close={() => setCredits(false)} />
+      <Opening progress={progress} ready={ready} gone={entered} shared={shared} enter={enter} choir={choir} />
+      <About open={about} close={() => setAbout(false)} />
     </div>
   );
 }
